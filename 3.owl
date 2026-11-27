@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns="http://www.semanticweb.org/book-recommendation#"
+    xml:base="http://www.semanticweb.org/book-recommendation"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:xml="http://www.w3.org/XML/1998/namespace"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+
+    <!-- ONTOLOGY -->
+
+    <owl:Ontology rdf:about="http://www.semanticweb.org/book-recommendation">
+        <rdfs:label xml:lang="ru">
+            Онтология экспертной системы для подбора книг по интересам пользователя
+        </rdfs:label>
+    </owl:Ontology>
+
+    <!-- CLASSES -->
+
+    <owl:Class rdf:about="#Пользователь">
+        <rdfs:label xml:lang="ru">Пользователь</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Книга">
+        <rdfs:label xml:lang="ru">Книга</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Интерес">
+        <rdfs:label xml:lang="ru">Интерес</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Оценка">
+        <rdfs:label xml:lang="ru">Оценка</rdfs:label>
+    </owl:Class>
+
+    <!-- OBJECT PROPERTIES -->
+
+    <owl:ObjectProperty rdf:about="#имеетИнтерес">
+        <rdfs:label xml:lang="ru">имеет интерес</rdfs:label>
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="#Интерес"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#соответствуетИнтересу">
+        <rdfs:label xml:lang="ru">соответствует интересу</rdfs:label>
+        <rdfs:domain rdf:resource="#Книга"/>
+        <rdfs:range rdf:resource="#Интерес"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#предпочитаетЖанр">
+        <rdfs:label xml:lang="ru">предпочитает жанр</rdfs:label>
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="#Интерес"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#оцениваетсяПо">
+        <rdfs:label xml:lang="ru">оценивается по</rdfs:label>
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="#Книга"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#относитсяК">
+        <rdfs:label xml:lang="ru">относится к</rdfs:label>
+        <rdfs:domain rdf:resource="#Оценка"/>
+        <rdfs:range rdf:resource="#Книга"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#дляПользователя">
+        <rdfs:label xml:lang="ru">для пользователя</rdfs:label>
+        <rdfs:domain rdf:resource="#Оценка"/>
+        <rdfs:range rdf:resource="#Пользователь"/>
+    </owl:ObjectProperty>
+
+    <!-- DATA PROPERTIES: USER -->
+
+    <owl:DatatypeProperty rdf:about="#имяПользователя">
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#возрастПользователя">
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#предпочитаемыйЖанр">
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#предпочитаемаяТематика">
+        <rdfs:domain rdf:resource="#Пользователь"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <!-- DATA PROPERTIES: BOOK -->
+
+    <owl:DatatypeProperty rdf:about="#названиеКниги">
+        <rdfs:domain rdf:resource="#Книга"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#авторКниги">
+        <rdfs:domain rdf:resource="#Книга"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#годИздания">
+        <rdfs:domain rdf:resource="#Книга"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#объёмКниги">
+        <rdfs:domain rdf:resource="#Книга"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <!-- DATA PROPERTIES: INTEREST -->
+
+    <owl:DatatypeProperty rdf:about="#названиеИнтереса">
+        <rdfs:domain rdf:resource="#Интерес"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <!-- DATA PROPERTIES: ASSESSMENT -->
+
+    <owl:DatatypeProperty rdf:about="#процентСоответствия">
+        <rdfs:domain rdf:resource="#Оценка"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#степеньСоответствия">
+        <rdfs:domain rdf:resource="#Оценка"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <!-- INDIVIDUALS: USERS -->
+
+    <owl:NamedIndividual rdf:about="#Пользователь_1">
+        <rdf:type rdf:resource="#Пользователь"/>
+        <имяПользователя>Борис</имяПользователя>
+        <возрастПользователя rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</возрастПользователя>
+        <предпочитаемыйЖанр>Фэнтези</предпочитаемыйЖанр>
+        <предпочитаемаяТематика>Магия и приключения</предпочитаемаяТематика>
+        <имеетИнтерес rdf:resource="#Интерес_Фэнтези"/>
+        <имеетИнтерес rdf:resource="#Интерес_Приключения"/>
+        <предпочитаетЖанр rdf:resource="#Интерес_Фэнтези"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Пользователь_2">
+        <rdf:type rdf:resource="#Пользователь"/>
+        <имяПользователя>Анна</имяПользователя>
+        <возрастПользователя rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</возрастПользователя>
+        <предпочитаемыйЖанр>Научная фантастика</предпочитаемыйЖанр>
+        <предпочитаемаяТематика>Космос и технологии</предпочитаемаяТематика>
+        <имеетИнтерес rdf:resource="#Интерес_НаучнаяФантастика"/>
+        <имеетИнтерес rdf:resource="#Интерес_Технологии"/>
+        <предпочитаетЖанр rdf:resource="#Интерес_НаучнаяФантастика"/>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUALS: INTERESTS -->
+
+    <owl:NamedIndividual rdf:about="#Интерес_Фэнтези">
+        <rdf:type rdf:resource="#Интерес"/>
+        <названиеИнтереса>Фэнтези</названиеИнтереса>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Интерес_Приключения">
+        <rdf:type rdf:resource="#Интерес"/>
+        <названиеИнтереса>Приключения</названиеИнтереса>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Интерес_НаучнаяФантастика">
+        <rdf:type rdf:resource="#Интерес"/>
+        <названиеИнтереса>Научная фантастика</названиеИнтереса>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Интерес_Технологии">
+        <rdf:type rdf:resource="#Интерес"/>
+        <названиеИнтереса>Технологии</названиеИнтереса>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUALS: BOOKS -->
+
+    <owl:NamedIndividual rdf:about="#Книга_1">
+        <rdf:type rdf:resource="#Книга"/>
+        <названиеКниги>Властелин колец</названиеКниги>
+        <авторКниги>Джон Рональд Руэл Толкин</авторКниги>
+        <годИздания rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1954</годИздания>
+        <объёмКниги rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1178</объёмКниги>
+        <соответствуетИнтересу rdf:resource="#Интерес_Фэнтези"/>
+        <соответствуетИнтересу rdf:resource="#Интерес_Приключения"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Книга_2">
+<rdf:type rdf:resource="#Книга"/>
+        <названиеКниги>Марсианин</названиеКниги>
+        <авторКниги>Энди Вейер</авторКниги>
+        <годИздания rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2011</годИздания>
+        <объёмКниги rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">369</объёмКниги>
+        <соответствуетИнтересу rdf:resource="#Интерес_НаучнаяФантастика"/>
+        <соответствуетИнтересу rdf:resource="#Интерес_Технологии"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Книга_3">
+        <rdf:type rdf:resource="#Книга"/>
+        <названиеКниги>Пикник на обочине</названиеКниги>
+        <авторКниги>Аркадий и Борис Стругацкие</авторКниги>
+        <годИздания rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1972</годИздания>
+        <объёмКниги rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">224</объёмКниги>
+        <соответствуетИнтересу rdf:resource="#Интерес_НаучнаяФантастика"/>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUALS: ASSESSMENTS -->
+
+    <owl:NamedIndividual rdf:about="#Оценка_1">
+        <rdf:type rdf:resource="#Оценка"/>
+        <процентСоответствия rdf:datatype="http://www.w3.org/2001/XMLSchema#float">95.0</процентСоответствия>
+        <степеньСоответствия>Высокое</степеньСоответствия>
+        <дляПользователя rdf:resource="#Пользователь_1"/>
+        <относитсяК rdf:resource="#Книга_1"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Оценка_2">
+        <rdf:type rdf:resource="#Оценка"/>
+        <процентСоответствия rdf:datatype="http://www.w3.org/2001/XMLSchema#float">92.0</процентСоответствия>
+        <степеньСоответствия>Высокое</степеньСоответствия>
+        <дляПользователя rdf:resource="#Пользователь_2"/>
+        <относитсяК rdf:resource="#Книга_2"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Оценка_3">
+        <rdf:type rdf:resource="#Оценка"/>
+        <процентСоответствия rdf:datatype="http://www.w3.org/2001/XMLSchema#float">84.0</процентСоответствия>
+        <степеньСоответствия>Высокое</степеньСоответствия>
+        <дляПользователя rdf:resource="#Пользователь_2"/>
+        <относитсяК rdf:resource="#Книга_3"/>
+    </owl:NamedIndividual>
+
+</rdf:RDF>
