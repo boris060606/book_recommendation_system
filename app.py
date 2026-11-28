@@ -11,10 +11,8 @@ from flask import (
     Flask, request, render_template_string,
     jsonify, send_file, redirect, url_for
 )
-
  
 # 1. НАСТРОЙКИ И ЗАГРУЗКА ДАТАСЕТА
- 
 
 app = Flask(__name__)
 
@@ -31,7 +29,6 @@ DATA_DIR.mkdir(exist_ok=True)
 
 # Минимальный набор обязательных столбцов.
 REQUIRED_COLUMNS = {"title", "authors", "genres"}
-
 
 def download_dataset():
     """Проверяет наличие датасета и скачивает его при необходимости."""
@@ -83,10 +80,7 @@ def download_dataset():
             "Проверь подключение к интернету и запусти программу повторно."
         )
 
-
- 
-# 2. ЗАГРУЗКА И ОБРАБОТКА БАЗЫ ЗНАНИЙ
- 
+# 2. ЗАГРУЗКА И ОБРАБОТКА БАЗЫ ЗНАНИЙ 
 
 def parse_genres(value):
     """Преобразует жанры из CSV в обычный список."""
@@ -112,7 +106,6 @@ def parse_genres(value):
         if item.strip()
     ]
 
-
 def safe_number(value, default=0):
     try:
         number = float(value)
@@ -124,7 +117,6 @@ def safe_number(value, default=0):
 
     except (ValueError, TypeError):
         return default
-
 
 def load_books():
     """Загружает и подготавливает сведения о книгах."""
@@ -195,15 +187,11 @@ def load_books():
 
     return books
 
-
 # Проверяем датасет и загружаем книги.
 download_dataset()
 BOOKS = load_books()
-
-
  
-# 3. ПОДГОТОВКА СПИСКА ЖАНРОВ
- 
+# 3. ПОДГОТОВКА СПИСКА ЖАНРОВ 
 
 def normalize_genre(genre):
     """Приводит название жанра к удобному для сравнения виду."""
@@ -215,7 +203,6 @@ def normalize_genre(genre):
         .replace("_", " ")
         .strip()
     )
-
 
 genre_counts = {}
 
@@ -234,10 +221,8 @@ ALL_GENRES = sorted(
     key=lambda x: genre_counts[x],
     reverse=True
 )[:50]
-
  
-# 4. МАШИНА ВЫВОДА
- 
+# 4. МАШИНА ВЫВОДА 
 
 def evaluate_book(book, selected_genres, preferred_author="",
                   min_year=0, max_year=0, min_pages=0, max_pages=0):
@@ -343,9 +328,7 @@ def evaluate_book(book, selected_genres, preferred_author="",
         "explanation": " ".join(explanation)
     }
 
-
-def recommend_books(selected_genres, author="", min_year=0,
-                    max_year=0, min_pages=0, max_pages=0):
+def recommend_books(selected_genres, author="", min_year=0, max_year=0, min_pages=0, max_pages=0):
 
     results = []
 
@@ -375,10 +358,7 @@ def recommend_books(selected_genres, author="", min_year=0,
 
     return results
 
-
- 
-# 5. HTML И CSS
- 
+# 5. HTML И CSS 
 
 PAGE = """
 <!DOCTYPE html>
@@ -716,6 +696,10 @@ footer {
         и формирует список подходящих книг.
     </div>
 
+    {% if error %}
+    <div class="empty">{{ error }}</div>
+    {% endif %}
+
     <form method="POST" action="/recommend">
 
         <label>Выберите интересующие жанры:</label>
@@ -740,6 +724,7 @@ footer {
 
         <input type="text"
                name="author"
+               value="{{ form_data.author if form_data else '' }}"
                placeholder="Например, J. K. Rowling">
 
         <label>Дополнительные параметры:</label>
@@ -749,24 +734,28 @@ footer {
             <div>
                 <label>Год от:</label>
                 <input type="number" name="min_year" min="0"
+                       value="{{ form_data.min_year if form_data else '' }}"
                        placeholder="Например, 1950">
             </div>
 
             <div>
                 <label>Год до:</label>
                 <input type="number" name="max_year" min="0"
+                       value="{{ form_data.max_year if form_data else '' }}"
                        placeholder="Например, 2020">
             </div>
 
             <div>
                 <label>Минимум страниц:</label>
                 <input type="number" name="min_pages" min="0"
+                       value="{{ form_data.min_pages if form_data else '' }}"
                        placeholder="Не задано">
             </div>
 
             <div>
                 <label>Максимум страниц:</label>
                 <input type="number" name="max_pages" min="0"
+                       value="{{ form_data.max_pages if form_data else '' }}"
                        placeholder="Не задано">
             </div>
 
@@ -892,7 +881,8 @@ footer {
     </p>
 
     <div class="notice">
-        Всего записей: {{ total_books }}
+        Всего записей в базе знаний: {{ total_books }}.
+        {% if query %} Найдено по запросу: {{ books|length }}.{% endif %}
     </div>
 
     <form method="GET" action="/knowledge">
@@ -934,7 +924,10 @@ footer {
     <td>{{ book.genres[:4]|join(", ") }}</td>
     <td>{{ book.rating }}</td>
 </tr>
-
+{% else %}
+<tr>
+    <td colspan="5">По запросу ничего не найдено.</td>
+</tr>
 {% endfor %}
 
 </tbody>
@@ -954,12 +947,9 @@ footer {
 </body>
 </html>
 """
-
-
  
 # 6. ГЛАВНАЯ СТРАНИЦА
  
-
 @app.route("/")
 def index():
 
@@ -968,13 +958,12 @@ def index():
         page="home",
         genres=ALL_GENRES,
         selected=[],
-        total_books=len(BOOKS)
+        total_books=len(BOOKS),
+        error=None,
+        form_data=None
     )
-
-
  
 # 7. ПОДБОР КНИГ
- 
 
 @app.route("/recommend", methods=["POST"])
 def recommend():
@@ -983,11 +972,11 @@ def recommend():
 
     author = request.form.get("author", "").strip()
 
-    min_year = int(request.form.get("min_year") or 0)
-    max_year = int(request.form.get("max_year") or 0)
+    min_year = int(safe_number(request.form.get("min_year"), 0))
+    max_year = int(safe_number(request.form.get("max_year"), 0))
 
-    min_pages = int(request.form.get("min_pages") or 0)
-    max_pages = int(request.form.get("max_pages") or 0)
+    min_pages = int(safe_number(request.form.get("min_pages"), 0))
+    max_pages = int(safe_number(request.form.get("max_pages"), 0))
 
     if not selected:
 
@@ -996,7 +985,15 @@ def recommend():
             page="home",
             genres=ALL_GENRES,
             selected=[],
-            total_books=len(BOOKS)
+            total_books=len(BOOKS),
+            error="Выберите хотя бы один жанр для подбора книг.",
+            form_data={
+                "author": author,
+                "min_year": request.form.get("min_year", ""),
+                "max_year": request.form.get("max_year", ""),
+                "min_pages": request.form.get("min_pages", ""),
+                "max_pages": request.form.get("max_pages", "")
+            }
         )
 
     if min_year and max_year and min_year > max_year:
@@ -1041,11 +1038,8 @@ def recommend():
         selected=selected,
         export_data=export_data
     )
-
-
  
 # 8. ПРОСМОТР БАЗЫ ЗНАНИЙ
- 
 
 @app.route("/knowledge")
 def knowledge():
@@ -1069,10 +1063,8 @@ def knowledge():
         query=query
     )
 
- 
 # 9. ЭКСПОРТ РЕЗУЛЬТАТОВ В JSON
  
-
 @app.route("/export", methods=["POST"])
 def export():
 
@@ -1097,9 +1089,9 @@ def export():
         as_attachment=True,
         download_name="book_recommendations.json"
     )
-
+ 
 # 10. REST API
-
+ 
 @app.route("/api/recommend", methods=["POST"])
 def api_recommend():
     data = request.get_json(silent=True) or {}
@@ -1137,7 +1129,6 @@ def api_recommend():
  
 # 11. ЗАПУСК ПРИЛОЖЕНИЯ
  
-
 if __name__ == "__main__":
 
     print(" BOOKEXPERT — ЭКСПЕРТНАЯ СИСТЕМА")
